@@ -1,0 +1,16 @@
+# dependencies (rebuilt with `npm install`)
+node_modules/
+
+# build output (rebuilt with `npm run build`)
+dist/
+
+# secrets / local settings — never commit these
+.env
+.env.local
+.env.*.local
+.claude/settings.local.json
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.log
