@@ -1,9 +1,9 @@
 import { ForkKnife } from '@phosphor-icons/react'
-import { RISK_STYLE } from '../lib/score'
+import { verdictStyle } from '../lib/score'
 
-/** Olive "Safe" / orange "Caution" / black "High risk" pill. */
-export function RiskPill({ risk, className = '' }) {
-  const s = RISK_STYLE[risk]
+/** Black "Avoid" / orange "Check first" / grey "No data" (/ olive "No allergens" for name search) pill. */
+export function VerdictPill({ verdict, className = '' }) {
+  const s = verdictStyle(verdict)
   return (
     <span className={`whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-semibold ${s.pill} ${className}`}>
       {s.label}

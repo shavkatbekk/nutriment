@@ -1,0 +1,26 @@
+{
+  "_status": "ROUGH ESTIMATES for a typical serving, written from general knowledge of how these dishes are usually prepared. NOT verified against a food-composition source. Replace with cited values before describing them as accurate.",
+  "dishes": {
+    "Buxoro Oshi Sofi":  {"serving": "1 plate (about 300 g)", "kcal_low": 480, "kcal_high": 750},
+    "Samarkand Palov":   {"serving": "1 plate (about 300 g)", "kcal_low": 480, "kcal_high": 750},
+    "To'y Palov":        {"serving": "1 plate (about 300 g)", "kcal_low": 520, "kcal_high": 800},
+    "Xorazm Palov":      {"serving": "1 plate (about 300 g)", "kcal_low": 480, "kcal_high": 750},
+    "Zigir Palov":       {"serving": "1 plate (about 300 g)", "kcal_low": 480, "kcal_high": 750},
+    "Ko'k Somsa":        {"serving": "1 piece (about 100 g)", "kcal_low": 180, "kcal_high": 280},
+    "Qatlama Somsa":     {"serving": "1 piece (about 120 g)", "kcal_low": 330, "kcal_high": 450},
+    "Tandir Somsa":      {"serving": "1 piece (about 150 g)", "kcal_low": 300, "kcal_high": 450},
+    "Achichuk":          {"serving": "1 small bowl (about 150 g)", "kcal_low": 30, "kcal_high": 60},
+    "Chuchvara":         {"serving": "1 bowl (about 300 g)", "kcal_low": 400, "kcal_high": 650},
+    "Manti":             {"serving": "4 pieces (about 250 g)", "kcal_low": 450, "kcal_high": 650},
+    "Mastava":           {"serving": "1 bowl (about 350 g)", "kcal_low": 250, "kcal_high": 400},
+    "Moshkichiri":       {"serving": "1 bowl (about 350 g)", "kcal_low": 350, "kcal_high": 500},
+    "Non":               {"serving": "a quarter of a round loaf (about 80 g)", "kcal_low": 200, "kcal_high": 260},
+    "Norin":             {"serving": "1 plate (about 300 g)", "kcal_low": 500, "kcal_high": 750},
+    "Perashki":          {"serving": "1 piece (about 100 g)", "kcal_low": 250, "kcal_high": 350},
+    "Qozon Kabob":       {"serving": "1 plate (about 300 g)", "kcal_low": 600, "kcal_high": 900},
+    "Shashlik":          {"serving": "2 skewers (about 150 g)", "kcal_low": 300, "kcal_high": 500},
+    "Sho'rva":           {"serving": "1 bowl (about 400 g)", "kcal_low": 250, "kcal_high": 450},
+    "Suyuq Lag'mon":     {"serving": "1 bowl (about 450 g)", "kcal_low": 400, "kcal_high": 600},
+    "Xonim":             {"serving": "1 portion (about 200 g)", "kcal_low": 300, "kcal_high": 450}
+  }
+}

@@ -43,8 +43,15 @@ export function getTelegramUser() {
     firstName: u?.first_name ?? 'Mehmon',
     photoUrl: u?.photo_url ?? null,
     isPremium: Boolean(u?.is_premium),
+    // Telegram's language, else the browser's (e.g. "uz", "ru", "en-US").
+    languageCode: (u?.language_code || (typeof navigator !== 'undefined' ? navigator.language : '') || '').toLowerCase(),
   }
 }
+
+/** Language for the safety notes from photoAnalysis.js, which has Uzbek and Russian texts. */
+export const notesLang = (code = '') => (code.startsWith('ru') ? 'ru' : 'uz')
+/** Language for the one-time Food Photo notice (Uzbek, Russian or English). */
+export const noticeLang = (code = '') => (code.startsWith('ru') ? 'ru' : code.startsWith('uz') ? 'uz' : 'en')
 
 /** Raw signed init data — send it to the backend so it can verify the user. */
 export const telegramInitData = tg?.initData ?? ''

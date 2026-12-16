@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Check, Minus, Plus, X } from '@phosphor-icons/react'
-import { ALLERGENS, CONDITIONS } from '../data/dishes'
+import { ALLERGENS } from '../data/dishes'
 import { haptic } from '../lib/telegram'
 
 export default function ProfileModal({ profile, onClose, onSave }) {
@@ -22,7 +22,7 @@ export default function ProfileModal({ profile, onClose, onSave }) {
     <div className="fade-in fixed inset-0 z-50 flex items-end justify-center bg-obsidian/40" onClick={onClose}>
       <div
         onClick={(e) => e.stopPropagation()}
-        className="sheet-up no-scrollbar max-h-[90dvh] w-full max-w-[412px] overflow-y-auto rounded-t-[34px] bg-canvas px-5 pb-[calc(env(safe-area-inset-bottom)+18px)] pt-3"
+        className="sheet-up no-scrollbar max-h-[90dvh] w-full max-w-[412px] overflow-y-auto rounded-t-[34px] bg-canvas px-5 pb-[calc(var(--sab)+18px)] pt-3"
       >
         <div className="mx-auto mb-4 h-1.5 w-11 rounded-full bg-[#DCD1C0]" />
         <div className="flex items-start justify-between gap-3">
@@ -42,15 +42,7 @@ export default function ProfileModal({ profile, onClose, onSave }) {
         <Group title="Allergens to avoid">
           {ALLERGENS.map((a) => (
             <Chip key={a.id} on={draft.allergens.includes(a.id)} onClick={() => toggle('allergens', a.id)}>
-              {a.label}
-            </Chip>
-          ))}
-        </Group>
-
-        <Group title="Dietary conditions & goals">
-          {CONDITIONS.map((c) => (
-            <Chip key={c.id} on={draft.conditions.includes(c.id)} onClick={() => toggle('conditions', c.id)}>
-              {c.label}
+              {a.en}
             </Chip>
           ))}
         </Group>

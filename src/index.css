@@ -44,6 +44,13 @@
   --shadow-float: 0 18px 34px -14px rgb(31 31 28 / 0.45);
 }
 
+/* iPhone notch / home-bar spacing. Real devices fill these from env();
+   phone.html (the iPhone presentation frame) overrides them to mimic a device. */
+:root {
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+}
+
 html,
 body {
   background: var(--color-canvas);

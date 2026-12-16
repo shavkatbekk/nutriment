@@ -1,52 +1,43 @@
-# Uzbek Food Scanner — Telegram Mini App (frontend)
+# Nutriment — Telegram Mini App
 
-React 19 + Vite + Tailwind CSS v4. Three views (Home, Meal Analysis, History) with a bottom nav
-and a raised camera button. Runs on mock data until a Hugging Face Space URL is configured.
+Scan a dish with the phone camera and check it against your allergy profile. Uzbek cuisine, 21 dishes.
+React 19 + Vite + Tailwind CSS v4. Screens: Home, Meal Analysis, History (`phone.html` shows them in an iPhone frame).
 
 ## Run
 
 ```bash
 npm install
-npm run dev
+npm run dev        # http://localhost:5173  ·  iPhone preview: http://localhost:5173/phone.html
+npm test           # logic tests (Node's built-in runner, no extra packages)
+npm run build
 ```
 
-## Connect the backend
+## How a dish photo is analysed
 
-Copy `.env.example` to `.env` and set `VITE_HF_SPACE_URL`. The app sends
-`POST {VITE_HF_SPACE_URL}/analyze` as `multipart/form-data`:
+Everything runs **on the phone**; the photo is never uploaded.
 
-| field     | value                                                           |
-| --------- | --------------------------------------------------------------- |
-| `image`   | JPEG, compressed client-side to max 600 px wide                 |
-| `profile` | JSON `{ allergens: string[], conditions: string[], dailyCalories }` |
+1. Before the first photo the user sees a one-time notice (uz / ru / en): ~87 MB model download, analysed on the
+   phone, estimates not medical advice.
+2. `src/lib/dishApi.js` downloads the UzbekNet ViT-B/16 (ONNX, int8, ~83 MB) once from
+   `huggingface.co/shavkatbekk/uzbeknet-vit-b16` and keeps it in Cache Storage. onnxruntime-web is pinned to
+   **1.31.1** because its WebAssembly files are loaded from jsDelivr for that exact version.
+3. `src/lib/dishCore.js` turns the model output into the top-3 dishes and a confidence (threshold in `app_config.json`).
+4. `src/lib/photoAnalysis.js` applies the **safety rule**: a photo result is only ever `unsafe`, `caution` or
+   `unknown` — never `safe` — and takes the worst case over every plausible dish (p ≥ 0.10).
 
-Header `X-Telegram-Init-Data` carries Telegram's signed init data; verify it server-side with your bot token.
+Only dish photos are supported (no barcode / label scanning). The camera opens through the phone's own camera app
+(`<input type="file" capture>`), which works over http, https and inside Telegram.
 
-Expected JSON response (see `src/lib/api.js`):
+## Data
 
-```json
-{
-  "dish_name": "Tashkent Plov",
-  "safety_score": 94,
-  "detected_allergens": ["gluten"],
-  "confidence_pct": 96,
-  "glycemic_impact": "low | medium | high",
-  "notes": "…",
-  "dish_name_uz": "Toshkent oshi",
-  "calories_kcal": 620,
-  "macros": { "protein_g": 22, "carbs_g": 68, "fat_g": 28 },
-  "ingredients": ["Rice", "Lamb"]
-}
-```
+- Allergens per dish: `src/lib/uzbekFoods.js`, mapped from model classes in `src/lib/dishMap.js`.
+- Calories: `src/lib/nutrition_uz.json` (rough estimates).
+- Dish photos: `public/dishes/` (from UzbekNet 2.0), display names in `src/data/dishes.js`.
 
-The last four fields are optional. Allergen ids: `gluten dairy eggs nuts peanuts sesame soy fish shellfish`.
-
-A FastAPI (Docker) Space fits this contract directly. A Gradio Space uses a different call
-format — swap the `fetch` in `analyzeMeal` for `@gradio/client`. Either way, enable CORS for your
-Mini App's domain.
+**All allergen, caution and calorie values still need a nutritionist's review — see `DATA_TODO.md`.** Four dishes
+(Moshkichiri, Perashki, Sho'rva, Xonim) have no allergen data yet and correctly show "No data".
 
 ## Test inside Telegram
 
-1. `npm run build` and host `dist/` over HTTPS (Vercel, Netlify, Cloudflare Pages, GitHub Pages),
-   or tunnel the dev server (`cloudflared tunnel --url http://localhost:5173`).
-2. In @BotFather: `/newapp` (or Bot Settings → Menu Button) and paste the HTTPS URL.
+Telegram needs an HTTPS URL: `npm run build` and host `dist/` (any static host), or tunnel the dev server
+(`cloudflared tunnel --url http://localhost:5173`), then set it as the Mini App URL in @BotFather.

@@ -20,7 +20,12 @@ export async function compressImage(file, maxWidth = 600, quality = 0.82) {
     const blob = await new Promise((resolve, reject) =>
       canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not encode photo'))), 'image/jpeg', quality),
     )
-    return { blob, dataUrl: canvas.toDataURL('image/jpeg', quality), width, height }
+    const dataUrl = canvas.toDataURL('image/jpeg', quality)
+    // Free the big decoded photo and the canvas now, not whenever the browser gets round to it:
+    // iPhones kill the page when image/canvas memory runs out.
+    canvas.width = canvas.height = 0
+    img.src = ''
+    return { blob, dataUrl, width, height }
   } finally {
     URL.revokeObjectURL(url)
   }

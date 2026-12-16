@@ -1,59 +1,60 @@
 import { useMemo, useState } from 'react'
 import { CalendarBlank, Camera, CaretRight, Cpu, DotsThree, MagnifyingGlass, Plus, Sparkle, X } from '@phosphor-icons/react'
-import { DishPhoto, RiskPill } from '../components/ui'
+import { VerdictPill, DishPhoto } from '../components/ui'
 import { SectionTitle, TopButton } from '../components/kit'
-import { CATALOG, allergenLabel, conditionLabel, dishPhoto, personalize } from '../data/dishes'
+import { allergenLabel, classForFood, dishEnglish, dishPhoto, entryName, kcalMid } from '../data/dishes'
 import { STICKER } from '../data/stickers'
-import { matchedAllergens, riskOf } from '../lib/score'
+import { hitIds } from '../lib/score'
 import { fmtTime, sameDay } from '../lib/dates'
-import { usingMock } from '../lib/api'
+import { searchFoods } from '../lib/uzbekFoods'
+import { analyzeFood } from '../lib/analyzer'
 
-export default function Home({ user, profile, history, onEditProfile, onOpenResult, onOpenHistory, onSnap }) {
+export default function Home({ user, profile, history, lang, onEditProfile, onOpenResult, onOpenFood, onOpenHistory, onSnap }) {
   const [query, setQuery] = useState('')
 
+  // Everything here is counted from photo results. A photo is never "safe", so we count
+  // "no profile allergen found", not "safe".
   const stats = useMemo(() => {
     const today = history
       .filter((h) => sameDay(h.date, new Date()))
       .sort((a, b) => new Date(b.date) - new Date(a.date))
-    const score = today.length ? Math.round(today.reduce((s, h) => s + h.safety_score, 0) / today.length) : null
-    const safeToday = today.filter((h) => matchedAllergens(h, profile).length === 0).length
+    const clearToday = today.filter((h) => hitIds(h).length === 0).length
+    const clearPct = today.length ? Math.round((clearToday / today.length) * 100) : null
 
     let streak = 0
     for (const h of [...history].sort((a, b) => new Date(b.date) - new Date(a.date))) {
-      if (matchedAllergens(h, profile).length) break
+      if (hitIds(h).length) break
       streak++
     }
-    const eaten = today.reduce((s, h) => s + (h.calories_kcal ?? 0), 0)
-    const protein = today.reduce((s, h) => s + (h.macros?.protein_g ?? 0), 0)
-    const fat = today.reduce((s, h) => s + (h.macros?.fat_g ?? 0), 0)
-    const highGi = today.filter((h) => h.glycemic_impact === 'high').length
-    return { today, score, safeToday, streak, eaten, protein, fat, highGi, left: Math.max(0, profile.dailyCalories - eaten) }
+    const eaten = today.reduce((s, h) => s + kcalMid(h.kcal), 0)
+    const alerts = today.filter((h) => h.verdict === 'unsafe').length
+    const noData = today.filter((h) => h.verdict === 'unknown').length
+    return { today, clearToday, clearPct, streak, eaten, alerts, noData, left: Math.max(0, profile.dailyCalories - eaten) }
   }, [history, profile])
 
+  // Name search over the dish list (typical recipe, not a photo).
   const results = useMemo(() => {
     const q = query.trim().toLowerCase()
     if (!q) return []
-    return CATALOG.filter((d) => [d.dish_name, d.dish_name_en, ...d.ingredients].some((s) => s.toLowerCase().includes(q))).map(
-      (d) => personalize(d, profile),
-    )
-  }, [query, profile])
+    return searchFoods(q).map((food) => ({ food, ...analyzeFood(food, profile.allergens, lang) }))
+  }, [query, profile, lang])
 
   const avoidList = profile.allergens.map(allergenLabel).join(' & ').toLowerCase() || 'your allergens'
-  const tags = [...profile.allergens.map((a) => `No ${allergenLabel(a)}`), ...profile.conditions.map(conditionLabel)]
+  const tags = profile.allergens.map((a) => `No ${allergenLabel(a)}`)
 
   // `tip` is a small real fact shown in the white tag over each sticker.
   const n = stats.today.length
   const metrics = [
-    { label: 'Safe Streak', tint: 'bg-tint-sage', patch: 'bg-tint-sage/90', sticker: STICKER.shield, value: stats.streak, unit: 'meals', tip: `${stats.safeToday}/${n} safe today` },
-    { label: 'Calories', tint: 'bg-tint-oat', patch: 'bg-tint-oat/90', sticker: STICKER.flame, value: stats.left, unit: 'kcal left', tip: `${stats.eaten} kcal eaten` },
-    { label: 'Sugar Load', tint: 'bg-tint-peach', patch: 'bg-tint-peach/90', sticker: STICKER.sugar, value: stats.highGi, unit: 'high-GI', tip: `of ${n} meals today` },
-    { label: 'Protein', tint: 'bg-tint-lavender', patch: 'bg-tint-lavender/90', sticker: STICKER.protein, value: stats.protein, unit: 'g today', tip: `+${stats.fat}g fat` },
+    { label: 'Clear Streak', tint: 'bg-tint-sage', patch: 'bg-tint-sage/90', sticker: STICKER.shield, value: stats.streak, unit: 'meals', tip: `${stats.clearToday}/${n} clear today` },
+    { label: 'Calories', tint: 'bg-tint-oat', patch: 'bg-tint-oat/90', sticker: STICKER.flame, value: stats.left, unit: 'kcal left', tip: `~${stats.eaten} kcal eaten` },
+    { label: 'Alerts', tint: 'bg-tint-peach', patch: 'bg-tint-peach/90', sticker: STICKER.wheat, value: stats.alerts, unit: 'today', tip: `${stats.noData} with no data` },
+    { label: 'Scans', tint: 'bg-tint-lavender', patch: 'bg-tint-lavender/90', sticker: STICKER.sparkle, value: n, unit: 'meals today', tip: `${history.length} in total` },
   ]
 
   return (
     <div className="fade-in pb-32">
       {/* White top panel: greeting + search */}
-      <header className="rounded-b-[34px] bg-sheet px-5 pb-5 pt-[max(env(safe-area-inset-top),16px)]">
+      <header className="rounded-b-[34px] bg-sheet px-5 pb-5 pt-[max(var(--sat),16px)]">
         <div className="flex items-center gap-2">
           <div className="size-[46px] shrink-0 overflow-hidden rounded-[17px] bg-tint-sage">
             {user.photoUrl ? (
@@ -69,10 +70,10 @@ export default function Home({ user, profile, history, onEditProfile, onOpenResu
             </p>
             <p className="mt-1.5 flex items-center gap-3 whitespace-nowrap text-[12px] text-muted">
               <span className="flex items-center gap-1">
-                <Sparkle size={11} weight="fill" /> {stats.score ?? '–'}%
+                <Sparkle size={11} weight="fill" /> {stats.clearPct ?? '–'}% clear
               </span>
               <span className="flex items-center gap-1">
-                <Cpu size={12} /> {usingMock ? 'Demo' : 'Qwen AI'}
+                <Cpu size={12} /> On-device AI
               </span>
             </p>
           </div>
@@ -111,7 +112,7 @@ export default function Home({ user, profile, history, onEditProfile, onOpenResu
           <div className="space-y-2">
             {results.length === 0 && <p className="rounded-[22px] bg-card p-5 text-[12.5px] text-muted">No dishes match “{query}”.</p>}
             {results.map((r) => (
-              <ListRow key={r.dish_name} item={r} profile={profile} onClick={() => onOpenResult(r)} risk />
+              <ListRow key={r.food.id} item={{ ...r, title: r.food.uz }} onClick={() => onOpenFood(r.food)} pill />
             ))}
           </div>
         )}
@@ -121,14 +122,14 @@ export default function Home({ user, profile, history, onEditProfile, onOpenResu
           <SectionTitle title="Health Score" onDots={onEditProfile} />
           <div className="flex items-center gap-4 rounded-[26px] bg-card py-5 pl-5 pr-4">
             <div className="min-w-0 flex-1">
-              <h3 className="text-[23px] font-semibold leading-tight tracking-[-0.01em] text-ink">Safety Score</h3>
+              <h3 className="text-[23px] font-semibold leading-tight tracking-[-0.01em] text-ink">Allergen Check</h3>
               <p className="mt-2 text-[13px] leading-[1.45] text-muted">
                 {stats.today.length
-                  ? `You avoided ${avoidList} in ${stats.safeToday} of ${stats.today.length} meals today.`
-                  : 'Snap your first meal to start today’s score.'}
+                  ? `No ${avoidList} found in ${stats.clearToday} of ${stats.today.length} meals today.`
+                  : 'Snap your first dish to start today’s check.'}
               </p>
             </div>
-            <ScoreRoller score={stats.score} />
+            <ScoreRoller score={stats.clearPct} />
           </div>
         </section>
 
@@ -148,7 +149,7 @@ export default function Home({ user, profile, history, onEditProfile, onOpenResu
           <div className="space-y-2">
             {stats.today.length === 0 && <p className="rounded-[22px] bg-card p-5 text-center text-[12.5px] text-muted">Nothing scanned yet today.</p>}
             {stats.today.map((h) => (
-              <ListRow key={h.id} item={h} profile={profile} time={fmtTime(new Date(h.date))} onClick={() => onOpenResult(h)} />
+              <ListRow key={h.id} item={h} time={fmtTime(new Date(h.date))} onClick={() => onOpenResult(h)} />
             ))}
           </div>
         </section>
@@ -180,8 +181,8 @@ export default function Home({ user, profile, history, onEditProfile, onOpenResu
       </main>
 
       {/* Scan CTA */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-10 mx-auto h-[calc(env(safe-area-inset-bottom)+104px)] max-w-[412px] bg-gradient-to-t from-canvas via-canvas/90 to-transparent" />
-      <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+16px)] z-20 mx-auto max-w-[412px] px-5">
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-10 mx-auto h-[calc(var(--sab)+104px)] max-w-[412px] bg-gradient-to-t from-canvas via-canvas/90 to-transparent" />
+      <div className="fixed inset-x-0 bottom-[calc(var(--sab)+16px)] z-20 mx-auto max-w-[412px] px-5">
         <button onClick={onSnap} className="flex h-[60px] w-full items-center gap-4 rounded-full bg-obsidian p-[7px] pr-6 text-left active:scale-[0.98]">
           <span className="grid size-[46px] place-items-center rounded-full bg-white text-obsidian">
             <Camera size={21} weight="bold" />
@@ -251,28 +252,28 @@ function MetricCard({ label, tint, patch, sticker, value, unit, tip }) {
   )
 }
 
-/** Row like "🔥 Calories Burned · 2000 kcal · No Suggestion". */
-function ListRow({ item, profile, time, onClick, risk }) {
-  const matched = matchedAllergens(item, profile)
+/** Row like "🔥 Calories Burned · 2000 kcal · No Suggestion". Works for logged meals and search results. */
+function ListRow({ item, time, onClick, pill }) {
+  const hits = hitIds(item).map(allergenLabel)
+  const cls = item.className ?? classForFood(item.food?.id ?? item.foodId)
+  const note = hits.length ? `${hits.join(', ')} found` : item.verdict === 'unknown' ? 'No data yet' : 'No allergens found'
   return (
     <button onClick={onClick} className="flex w-full items-center gap-3.5 rounded-[24px] bg-card px-3.5 py-3 text-left active:scale-[0.99]">
-      <DishPhoto src={dishPhoto(item.dish_name)} size={52} ring={0} />
+      <DishPhoto src={dishPhoto(cls)} size={52} ring={0} />
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[16px] font-semibold text-ink">{item.dish_name}</span>
+        <span className="block truncate text-[16px] font-semibold text-ink">{item.food ? item.title : entryName(item)}</span>
         <span className="mt-0.5 block truncate text-[12px] text-muted">
           {time ? `${time} · ` : ''}
-          {item.dish_name_en}
+          {item.food ? 'Typical recipe' : dishEnglish(cls) ?? ''}
         </span>
       </span>
       <span className="flex shrink-0 flex-col items-end gap-1">
-        {risk ? (
-          <RiskPill risk={riskOf(item.safety_score)} />
+        {pill ? (
+          <VerdictPill verdict={item.verdict} />
         ) : (
-          <span className="text-[15px] font-semibold text-ink">{item.calories_kcal ?? '–'} kcal</span>
+          <span className="text-[15px] font-semibold text-ink">{item.kcal ? `~${kcalMid(item.kcal)} kcal` : '— kcal'}</span>
         )}
-        <span className={`text-[11px] ${matched.length ? 'font-medium text-alert' : 'text-muted'}`}>
-          {matched.length ? `${matched.map(allergenLabel).join(', ')} detected` : 'No allergens'}
-        </span>
+        <span className={`text-[11px] ${hits.length ? 'font-medium text-alert' : 'text-muted'}`}>{note}</span>
       </span>
     </button>
   )

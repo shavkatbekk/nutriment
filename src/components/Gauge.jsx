@@ -1,5 +1,4 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { scoreColor } from '../lib/score'
 
 // Rounded-square track, as in the reference blood-pressure timer.
 const S = 236 // svg box
@@ -33,7 +32,9 @@ function Knob({ x, y }) {
   return <rect x={x - 9} y={y - 9} width="18" height="18" rx="5" fill="#141715" />
 }
 
-export default function Gauge({ score = 0, loading = false, children }) {
+export default function Gauge({ score = 0, loading = false, tone, progress = null, children }) {
+  // While the model downloads, the track fills with download progress instead of confidence.
+  if (progress != null) score = progress
   const pathRef = useRef(null)
   const [geo, setGeo] = useState(null)
 
@@ -48,7 +49,8 @@ export default function Gauge({ score = 0, loading = false, children }) {
     setGeo({ knob: at(score / 100), quarter: at(0.25), half: at(0.5) })
   }, [score])
 
-  const glow = loading ? '#B9C9A6' : scoreColor(score)
+  // `score` is the model's confidence (0-100); `tone` colours the glow by verdict, never by confidence.
+  const glow = loading || !tone ? '#B9C9A6' : tone
 
   return (
     <div className="relative mx-auto" style={{ width: S, height: S }}>

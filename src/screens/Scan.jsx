@@ -3,21 +3,64 @@ import Gauge from '../components/Gauge'
 import SwipePill from '../components/SwipePill'
 import { DishPhoto } from '../components/ui'
 import { SectionTitle, StickerBadge, TopButton } from '../components/kit'
-import { allergenLabel, dishPhoto } from '../data/dishes'
+import { allergenLabel, dishEnglish, dishPhoto, englishLabel } from '../data/dishes'
 import { STICKER } from '../data/stickers'
-import { GI_STYLE, RISK_STYLE, matchedAllergens, riskOf } from '../lib/score'
+import { verdictStyle } from '../lib/score'
 
-export default function Scan({ scan, profile, onBack, onMenu, onSnap, onLog }) {
-  const { status, result, photo, logged, error } = scan
+const STAGE_TEXT = {
+  download: 'Downloading the dish model (~87 MB, one time)… Wi-Fi recommended.',
+  prepare: 'Preparing the dish model…',
+  analyse: 'Analysing your photo on this phone…',
+}
+
+export default function Scan({ scan, onBack, onMenu, onSnap, onLog }) {
+  const { status, stage, progress, result: r, photo, logged, error, errorDetail } = scan
   const loading = status === 'loading'
-  const score = result?.safety_score ?? 0
-  const risk = riskOf(score)
-  const matched = matchedAllergens(result, profile)
-  const others = (result?.detected_allergens ?? []).filter((a) => !matched.includes(a))
-  const canLog = status === 'done' && !logged
+  const done = status === 'done' && r
+  const isPhoto = r?.source === 'photo'
+  const vs = verdictStyle(r?.verdict)
+  const pct = isPhoto ? Math.round((r.confidence ?? 0) * 100) : 0
+  const hits = (r?.hits ?? []).map((h) => allergenLabel(h.id))
+  const cautions = (r?.cautions ?? []).map(englishLabel)
+  const canLog = status === 'done' && !logged && isPhoto
+
+  // ---- hero text ("121/80 · SYSmm/hg" in the reference)
+  let heroTitle = 'Snap a dish'
+  let heroSub = 'Take a photo to check it against your allergies'
+  if (loading) {
+    heroTitle = '··'
+    heroSub = STAGE_TEXT[stage] ?? STAGE_TEXT.analyse
+    if (stage === 'download' && progress?.loaded) {
+      const mb = (n) => Math.round(n / 1048576)
+      heroSub = progress.total
+        ? `Downloading the dish model… ${mb(progress.loaded)} of ${mb(progress.total)} MB (one time). Keep the app open.`
+        : `Downloading the dish model… ${mb(progress.loaded)} MB (one time). Keep the app open.`
+    }
+  } else if (status === 'error') {
+    heroTitle = 'Try again'
+    heroSub = error
+  } else if (done && isPhoto) {
+    heroTitle = r.confident ? r.className : 'Not sure'
+    heroSub = r.confident
+      ? `${dishEnglish(r.className) ?? r.title} · ${pct}% match`
+      : `Best guess: ${r.className} · ${pct}%`
+  } else if (done) {
+    heroTitle = r.title
+    heroSub = 'Typical recipe · from the dish list'
+  }
+
+  // ---- verdict line under the gauge ("15 Sec Left" in the reference)
+  let tail = ''
+  if (done) {
+    if (r.verdict === 'unsafe') tail = `— contains ${hits.join(', ')}`
+    else if (r.verdict === 'caution')
+      tail = isPhoto ? '— a photo can’t see hidden ingredients' : `— may contain ${cautions.join(', ')}`
+    else if (r.verdict === 'unknown') tail = '— check the ingredients yourself'
+    else tail = 'in the typical recipe'
+  }
 
   return (
-    <div className="fade-in min-h-dvh px-5 pb-40 pt-[max(env(safe-area-inset-top),16px)]">
+    <div className="fade-in min-h-dvh px-5 pb-40 pt-[max(var(--sat),16px)]">
       {/* Top bar */}
       <div className="flex items-center justify-between">
         <TopButton label="Back" onClick={onBack}>
@@ -29,40 +72,45 @@ export default function Scan({ scan, profile, onBack, onMenu, onSnap, onLog }) {
         </TopButton>
       </div>
 
-      {/* Hero readout — "121/80 · SYSmm/hg" */}
+      {/* Hero */}
       <div className="mt-6 text-center">
-        <p className="text-[46px] font-bold leading-none tracking-[-0.03em] text-ink">
-          {loading || !result ? '––' : score}
-          <span className="text-ink">/100</span>
+        <p className="truncate text-[38px] font-bold leading-tight tracking-[-0.03em] text-ink">{heroTitle}</p>
+        <p
+          role={status === 'error' ? 'alert' : 'status'}
+          aria-live="polite"
+          className={`mx-auto mt-2 max-w-[320px] text-[14px] font-medium ${status === 'error' ? 'text-alert' : 'text-muted'}`}
+        >
+          {heroSub}
         </p>
-        <p className="mt-2.5 text-[14px] font-medium text-muted">
-          {loading
-            ? 'Qwen is analysing your meal…'
-            : status === 'error'
-              ? 'Could not analyse photo'
-              : `${result.dish_name} · ${result.confidence_pct}% confidence`}
-        </p>
+        {status === 'error' && errorDetail && (
+          <p className="mx-auto mt-1.5 max-w-[320px] break-words text-[11px] text-muted">Details: {errorDetail}</p>
+        )}
       </div>
 
-      {/* Gauge with the dish */}
+      {/* Gauge: model confidence; glow colour = verdict */}
       <div className="mt-10">
-        <Gauge score={score} loading={loading}>
+        <Gauge
+          score={isPhoto ? pct : done ? 100 : 0}
+          loading={loading && !(stage === 'download' && progress?.total)}
+          tone={done ? vs.tone : undefined}
+          progress={stage === 'download' && progress?.total ? Math.round((progress.loaded / progress.total) * 100) : null}
+        >
           <DishPhoto
-            src={photo ?? (result ? dishPhoto(result.dish_name) : null)}
+            src={photo ?? (r ? dishPhoto(r.className) : null)}
             size={150}
             ring={0}
             className={loading ? 'animate-pulse' : ''}
           />
         </Gauge>
         <p className="mt-5 text-center text-[16px] text-muted">
-          {loading ? (
-            'Reading ingredients…'
-          ) : status === 'error' ? (
-            <span className="text-alert">{error}</span>
-          ) : (
+          {done ? (
             <>
-              <b className="font-semibold text-ink">{RISK_STYLE[risk].verdict}</b> {RISK_STYLE[risk].verdictTail}
+              <b className="font-semibold text-ink">{vs.headline}</b> {tail}
             </>
+          ) : loading ? (
+            'Please keep the app open'
+          ) : (
+            'Your result appears here'
           )}
         </p>
       </div>
@@ -74,77 +122,108 @@ export default function Scan({ scan, profile, onBack, onMenu, onSnap, onLog }) {
         {loading ? (
           <div className="grid grid-cols-2 gap-3">
             <div className="h-[168px] animate-pulse rounded-[26px] bg-card" />
-            <div className="h-[168px] animate-pulse rounded-[26px] bg-tint-lavender" />
+            <div className="h-[168px] animate-pulse rounded-[26px] bg-tint-oat" />
           </div>
-        ) : result ? (
+        ) : done ? (
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
-              {/* Allergens — turns peach with red text when it clashes with the profile */}
-              <div className={`flex h-[168px] flex-col rounded-[26px] p-4 ${matched.length ? 'bg-tint-alert' : 'bg-card'}`}>
+              {/* Allergens */}
+              <div className={`flex h-[168px] flex-col rounded-[26px] p-4 ${hits.length ? 'bg-tint-alert' : 'bg-card'}`}>
                 <div className="flex items-center gap-2.5">
-                  <StickerBadge src={STICKER.wheat} tint={matched.length ? 'bg-white' : 'bg-tint-oat'} />
+                  <StickerBadge src={STICKER.wheat} tint={hits.length ? 'bg-white' : 'bg-tint-oat'} />
                   <span className="text-[17px] font-semibold text-ink">Allergens</span>
                 </div>
                 <div className="mt-auto">
-                  {matched.length ? (
-                    <p className="text-[22px] font-semibold leading-tight text-alert">{matched.map(allergenLabel).join(', ')}</p>
+                  {hits.length ? (
+                    <p className="text-[22px] font-semibold leading-tight text-alert">{hits.join(', ')}</p>
+                  ) : r.verdict === 'unknown' ? (
+                    <p className="text-[24px] font-semibold leading-none text-ink">No data</p>
                   ) : (
-                    <p className="text-[28px] font-semibold leading-none text-ink">None</p>
+                    <p className="text-[24px] font-semibold leading-none text-ink">None found</p>
                   )}
                   <p className="mt-1.5 text-[12px] leading-snug text-muted">
-                    {matched.length
-                      ? 'Conflicts with your profile'
-                      : others.length
-                        ? `Has ${others.map(allergenLabel).join(', ').toLowerCase()}, not in your profile`
-                        : 'Matches your profile'}
+                    {hits.length
+                      ? 'From your allergy profile'
+                      : r.verdict === 'unknown'
+                        ? 'Not in our dish list yet'
+                        : cautions.length
+                          ? `May contain: ${cautions.join(', ')}`
+                          : 'In the typical recipe'}
                   </p>
                 </div>
               </div>
 
-              {/* Glycemic */}
-              <div className="flex h-[168px] flex-col rounded-[26px] bg-tint-lavender p-4">
+              {/* Calories (estimates from nutrition_uz.json) */}
+              <div className="flex h-[168px] flex-col rounded-[26px] bg-tint-oat p-4">
                 <div className="flex items-center gap-2.5">
-                  <StickerBadge src={STICKER.sugar} tint="bg-white" />
-                  <span className="text-[17px] font-semibold text-ink">Glycemic</span>
+                  <StickerBadge src={STICKER.flame} tint="bg-white" />
+                  <span className="text-[17px] font-semibold text-ink">Calories</span>
                 </div>
                 <div className="mt-auto">
-                  <p className="text-[28px] font-semibold leading-none text-ink">{GI_STYLE[result.glycemic_impact].label}</p>
-                  {result.macros && (
-                    <p className="mt-1.5 text-[12px] text-muted">
-                      P {result.macros.protein_g}g · C {result.macros.carbs_g}g · F {result.macros.fat_g}g
-                    </p>
+                  {r.kcal ? (
+                    <>
+                      <p className="whitespace-nowrap text-[23px] font-semibold leading-none tracking-[-0.02em] text-ink">
+                        {r.kcal.low}–{r.kcal.high}
+                        <span className="ml-1 text-[12px] font-medium text-muted">kcal</span>
+                      </p>
+                      <p className="mt-1.5 text-[12px] leading-snug text-muted">Estimate · {r.kcal.serving}</p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-[26px] font-semibold leading-none text-ink">—</p>
+                      <p className="mt-1.5 text-[12px] text-muted">No estimate yet</p>
+                    </>
                   )}
                 </div>
               </div>
             </div>
 
-            {/* Qwen notes */}
-            {result.notes && (
-              <div className="rounded-[26px] bg-card p-4">
-                <div className="flex items-center gap-2.5">
-                  <StickerBadge src={STICKER.sparkle} tint="bg-tint-sage" />
-                  <span className="flex-1 text-[17px] font-semibold text-ink">Qwen notes</span>
-                  {result.calories_kcal && <span className="text-[15px] font-semibold text-ink">{result.calories_kcal} kcal</span>}
-                </div>
-                <p className="mt-3 text-[13.5px] leading-[1.55] text-muted">{result.notes}</p>
-                {result.ingredients?.length > 0 && (
-                  <div className="mt-3.5 flex flex-wrap gap-1.5">
-                    {result.ingredients.map((i) => (
+            {/* Why this result */}
+            <div className="rounded-[26px] bg-card p-4">
+              <div className="flex items-center gap-2.5">
+                <StickerBadge src={STICKER.sparkle} tint="bg-tint-sage" />
+                <span className="flex-1 text-[17px] font-semibold text-ink">Why this result</span>
+              </div>
+              {r.notes && <p className="mt-3 whitespace-pre-line text-[13.5px] leading-[1.55] text-muted">{r.notes}</p>}
+
+              {isPhoto && r.candidates?.length > 0 && (
+                <>
+                  <p className="mt-4 text-[13px] font-semibold text-ink">Model’s guesses</p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {r.candidates.map((c) => (
+                      <span key={c.name} className="rounded-full bg-field px-3 py-1.5 text-[13px] font-medium text-ink-2">
+                        {c.name} · {Math.round(c.p * 100)}%
+                      </span>
+                    ))}
+                  </div>
+                </>
+              )}
+
+              {r.ingredients?.length > 0 && (
+                <>
+                  <p className="mt-4 text-[13px] font-semibold text-ink">Typical ingredients</p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {r.ingredients.map((i) => (
                       <span key={i} className="rounded-full bg-field px-3 py-1.5 text-[13px] font-medium text-ink-2">
                         {i}
                       </span>
                     ))}
                   </div>
-                )}
-              </div>
-            )}
+                </>
+              )}
+            </div>
           </div>
-        ) : null}
+        ) : (
+          <div className="rounded-[26px] bg-card p-5 text-center">
+            <p className="text-[16px] font-semibold text-ink">No dish yet</p>
+            <p className="mt-1 text-[13px] text-muted">Swipe the bar below to take a photo of your meal.</p>
+          </div>
+        )}
       </section>
 
       {/* Swipe action */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-10 mx-auto h-[calc(env(safe-area-inset-bottom)+120px)] max-w-[412px] bg-gradient-to-t from-canvas via-canvas/90 to-transparent" />
-      <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+16px)] z-20 mx-auto max-w-[412px] px-5">
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-10 mx-auto h-[calc(var(--sab)+120px)] max-w-[412px] bg-gradient-to-t from-canvas via-canvas/90 to-transparent" />
+      <div className="fixed inset-x-0 bottom-[calc(var(--sab)+16px)] z-20 mx-auto max-w-[412px] px-5">
         {canLog && (
           <button
             onClick={onSnap}
@@ -157,12 +236,14 @@ export default function Scan({ scan, profile, onBack, onMenu, onSnap, onLog }) {
           busy={loading}
           label={
             loading
-              ? 'Analysing your meal…'
+              ? stage === 'download'
+                ? 'Downloading model…'
+                : 'Analysing your dish…'
               : canLog
                 ? 'Swipe to log this meal'
                 : status === 'error'
-                  ? 'Swipe to try another photo'
-                  : 'Swipe to snap food photo'
+                  ? 'Swipe to try again'
+                  : 'Swipe to snap a dish'
           }
           onComplete={canLog ? onLog : onSnap}
         />
