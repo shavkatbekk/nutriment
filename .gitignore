@@ -10,6 +10,11 @@ dist/
 .env.*.local
 .claude/settings.local.json
 
+# personal editor / assistant settings
+.claude/
+.vscode/
+.idea/
+
 # OS / editor noise
 .DS_Store
 Thumbs.db

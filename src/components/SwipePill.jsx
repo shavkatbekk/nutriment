@@ -6,7 +6,7 @@ const KNOB = 50
 const PAD = 6
 
 /**
- * Obsidian "Swipe to …" bar from the reference. Swipe the white knob to the end — or just tap —
+ * Dark "Swipe to …" action bar at the bottom of the screen. Swipe the white knob to the end — or just tap —
  * to fire `onComplete`. It runs inside the pointer gesture so it may open the camera picker.
  */
 export default function SwipePill({ label, onComplete, busy = false }) {

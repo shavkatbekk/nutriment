@@ -93,7 +93,7 @@ export default function History({ history, profile, onBack, onEditProfile, onOpe
       </header>
 
       <main className="space-y-6 px-5 pt-6">
-        {/* Profile banner — "Sleep Overview" in the reference */}
+        {/* Profile banner: the allergens every scan is checked against */}
         <section>
           <SectionTitle title={t('profileOverview')} action={t('edit')} onAction={onEditProfile} />
           <div
@@ -121,7 +121,7 @@ export default function History({ history, profile, onBack, onEditProfile, onOpe
           </div>
         </section>
 
-        {/* Recent scans — "Disease Risks" in the reference */}
+        {/* Recent scans for the selected day */}
         <section>
           <SectionTitle title={t('recentScans')} onDots={onEditProfile} />
           {entries.length === 0 ? (

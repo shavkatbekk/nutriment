@@ -254,7 +254,7 @@ function MetricCard({ label, tint, patch, sticker, value, unit, tip }) {
         className="sticker absolute left-[54px] top-[60px] size-[124px] object-contain"
       />
 
-      {/* small white fact tag over the sticker (the reference's "bpm" bubble, with real data) */}
+      {/* small white fact tag over the sticker, e.g. "2/3 clean today" */}
       <span className="absolute right-[10px] top-[72px] rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-ink">{tip}</span>
 
       <div className={`absolute bottom-3.5 left-3.5 flex items-baseline gap-1 rounded-[14px] px-2.5 py-1.5 ${patch} backdrop-blur-[2px]`}>

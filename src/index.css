@@ -1,11 +1,10 @@
 @import 'tailwindcss';
 
-/* Palette sampled from the reference mockups */
+/* Nutriment palette: warm beige page, cream cards, white top panel, obsidian actions. */
 /* Poppins has no Cyrillic: Russian letters fall back to Montserrat, which looks almost the same. */
 @theme {
   --font-sans: 'Poppins', 'Montserrat', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  /* sampled from the reference: beige page, cream cards, white top panel */
   --color-canvas: #f3eadf;
   --color-canvas-warm: #f3eadf;
   --color-sheet: #ffffff;
@@ -46,7 +45,7 @@
 }
 
 /* iPhone notch / home-bar spacing. Real devices fill these from env();
-   phone.html (the iPhone presentation frame) overrides them to mimic a device. */
+   tools/phone.html (the iPhone presentation frame) overrides them to mimic a device. */
 :root {
   --sat: env(safe-area-inset-top, 0px);
   --sab: env(safe-area-inset-bottom, 0px);

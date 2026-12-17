@@ -3,7 +3,8 @@ import Home from './screens/Home'
 import Scan from './screens/Scan'
 import History from './screens/History'
 import ProfileModal from './components/ProfileModal'
-import PhotoNotice, { markPhotoNoticeSeen, photoNoticeSeen } from './components/PhotoNotice'
+import PhotoNotice from './components/PhotoNotice'
+import { markPhotoNoticeSeen, photoNoticeSeen } from './lib/photoNotice'
 import { DEFAULT_PROFILE, buildMockHistory, classForFood, entryName, localize, migrateProfile } from './data/dishes'
 import { I18nProvider, initialLang, useI18n } from './i18n'
 import { predictDish, prepareModel, warmUp, getModelStatus, getModelError, isModelCached, onModelProgress } from './lib/dishApi'
@@ -60,8 +61,14 @@ const scanWasKilled = () => {
   }
 }
 
+// Read once per page load (reading clears the flag): did iOS reload the page in the middle of a scan?
+const KILLED_SCAN = scanWasKilled()
+if (KILLED_SCAN) console.warn('[Nutriment] the last photo scan was interrupted by a page reload (likely out of memory)')
+const IDLE_SCAN = { status: 'idle', stage: null, result: null, photo: null, logged: true, error: null }
+const KILLED_SCAN_STATE = { ...IDLE_SCAN, status: 'error', errorKey: 'err.killed', errorDetailKey: 'err.killedDetail' }
+
 export default function App() {
-  const user = useMemo(getTelegramUser, [])
+  const [user] = useState(getTelegramUser)
   return (
     <I18nProvider initial={initialLang(user.languageCode)}>
       <AppScreens user={user} />
@@ -71,7 +78,7 @@ export default function App() {
 
 function AppScreens({ user }) {
   const { lang } = useI18n() // uz | ru | en, from the header switch
-  const [view, setView] = useState('home')
+  const [view, setView] = useState(KILLED_SCAN ? 'scan' : 'home')
   const [storedProfile, setProfile] = usePersistentState('uzscan.profile.v1', DEFAULT_PROFILE)
   const profile = useMemo(() => migrateProfile(storedProfile), [storedProfile])
   // v4: photo entries keep the model's raw output (`pred`) so they can be shown in any language.
@@ -79,7 +86,7 @@ function AppScreens({ user }) {
   // What the screens show: every entry re-derived in the current language and with the current profile.
   const shownHistory = useMemo(() => history.map((e) => localize(e, profile, lang)), [history, profile, lang])
   // status: idle | loading | done | error;  stage while loading: download | prepare | analyse
-  const [scan, setScan] = useState({ status: 'idle', stage: null, result: null, photo: null, logged: true, error: null })
+  const [scan, setScan] = useState(KILLED_SCAN ? KILLED_SCAN_STATE : IDLE_SCAN)
   const [noticeOpen, setNoticeOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
   const [toast, setToast] = useState(null)
@@ -87,20 +94,6 @@ function AppScreens({ user }) {
   const requestId = useRef(0)
 
   useEffect(() => initTelegram(), [])
-  useEffect(() => {
-    if (!scanWasKilled()) return
-    console.warn('[Nutriment] the last photo scan was interrupted by a page reload (likely out of memory)')
-    setView('scan')
-    setScan({
-      status: 'error',
-      stage: null,
-      result: null,
-      photo: null,
-      logged: true,
-      errorKey: 'err.killed',
-      errorDetailKey: 'err.killedDetail',
-    })
-  }, [])
   useEffect(() => bindBackButton(view !== 'home', () => setView('home')), [view])
   useEffect(() => {
     window.scrollTo(0, 0)

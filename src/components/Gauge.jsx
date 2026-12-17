@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 
-// Rounded-square track, as in the reference blood-pressure timer.
+// Rounded-square progress track drawn around the dish photo.
 const S = 236 // svg box
 const M = 8 // inset so the stroke fits
 const RR = 64 // corner radius

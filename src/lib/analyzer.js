@@ -200,13 +200,3 @@ function extractIngredientTokens(text) {
     .filter((s) => s.length > 1 && s.length < 80)
     .slice(0, 20);
 }
-
-export function verdictMeta(verdict) {
-  const map = {
-    safe: { className: "verdict-safe", badge: "badge-safe", label: "XAVFSIZ" },
-    caution: { className: "verdict-caution", badge: "badge-caution", label: "EHTIYOT" },
-    unsafe: { className: "verdict-unsafe", badge: "badge-unsafe", label: "XAVFLI" },
-    unknown: { className: "verdict-caution", badge: "badge-caution", label: "NOANIQ" },
-  };
-  return map[verdict] || map.unknown;
-}

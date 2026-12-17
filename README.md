@@ -1,15 +1,40 @@
 # Nutriment — Telegram Mini App
 
 Scan a dish with the phone camera and check it against your allergy profile. Uzbek cuisine, 21 dishes.
-React 19 + Vite + Tailwind CSS v4. Screens: Home, Meal Analysis, History (`phone.html` shows them in an iPhone frame).
+React 19 + Vite + Tailwind CSS v4. Screens: Home, Meal Analysis, History.
 
 ## Run
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173  ·  iPhone preview: http://localhost:5173/phone.html
+npm run dev        # http://localhost:5173  ·  iPhone frame for design reviews: /tools/phone.html
 npm test           # logic tests (Node's built-in runner, no extra packages)
-npm run build
+npm run lint       # ESLint
+npm run build      # static site in dist/
+```
+
+Copy `.env.example` to `.env` only if you need to point the app at another model repo; nothing secret goes there.
+
+## Project structure
+
+```
+src/
+  main.jsx, App.jsx    entry point; App holds navigation, scan flow, profile and history state
+  i18n.js              all user-facing text (uz / ru / en), dates, ingredient names
+  screens/             Home, Scan (Meal Analysis), History
+  components/          shared UI: gauge, swipe bar, profile sheet, photo notice, small kit pieces
+  data/                dish list, photos, allergen labels, demo history, stickers
+  lib/
+    dishApi.js         model download (resumable, IndexedDB) and on-device inference
+    dishCore.js        image preprocessing and model output -> top-3 dishes
+    photoAnalysis.js   safety rule for photo results
+    analyzer.js        allergen check by dish name / ingredients
+    uzbekFoods.js      allergen data per dish        nutrition_uz.json  calorie ranges
+    telegram.js        Telegram Mini App bridge (user, theme, back button, haptics)
+public/                dish photos and 3D stickers
+tests/                 logic and safety-rule tests
+tools/phone.html       iPhone presentation frame (dev only, not in the build)
+DATA_TODO.md           data that needs a nutritionist's review
 ```
 
 ## How a dish photo is analysed
@@ -19,9 +44,9 @@ Everything runs **on the phone**; the photo is never uploaded.
 1. Before the first photo the user sees a one-time notice (uz / ru / en): ~87 MB model download, analysed on the
    phone, estimates not medical advice.
 2. `src/lib/dishApi.js` downloads the UzbekNet ViT-B/16 (ONNX, int8, ~83 MB) once from
-   `huggingface.co/shavkatbekk/uzbeknet-vit-b16` and keeps it in Cache Storage. onnxruntime-web is pinned to
+   `huggingface.co/shavkatbekk/uzbeknet-vit-b16` and keeps it on the phone. onnxruntime-web is pinned to
    **1.31.1** because its WebAssembly files are loaded from jsDelivr for that exact version.
-3. `src/lib/dishCore.js` turns the model output into the top-3 dishes and a confidence (threshold in `app_config.json`).
+3. `src/lib/dishCore.js` turns the model output into the top-3 dishes and a confidence (threshold in the model repo's `app_config.json`).
 4. `src/lib/photoAnalysis.js` applies the **safety rule**: a photo result is only ever `unsafe`, `caution` or
    `unknown` — never `safe` — and takes the worst case over every plausible dish (p ≥ 0.10).
 

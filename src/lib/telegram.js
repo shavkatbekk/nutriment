@@ -49,8 +49,6 @@ export function getTelegramUser() {
 }
 
 
-/** Raw signed init data — send it to the backend so it can verify the user. */
-export const telegramInitData = tg?.initData ?? ''
 
 const hf = () => (isTelegram && atLeast('6.1') ? tg.HapticFeedback : null)
 export const haptic = {

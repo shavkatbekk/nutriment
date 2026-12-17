@@ -20,7 +20,7 @@ export default function Scan({ scan, onBack, onMenu, onSnap, onLog }) {
   const cautions = (r?.cautions ?? []).map((c) => labelIn(c, lang))
   const canLog = status === 'done' && !logged && isPhoto
 
-  // ---- hero text ("121/80 · SYSmm/hg" in the reference)
+  // ---- hero text: dish name and subtitle above the gauge
   let heroTitle = t('snapADish')
   let heroSub = t('snapSub')
   if (loading) {
@@ -45,7 +45,7 @@ export default function Scan({ scan, onBack, onMenu, onSnap, onLog }) {
     heroSub = t('typicalFromList')
   }
 
-  // ---- verdict line under the gauge ("15 Sec Left" in the reference)
+  // ---- verdict line under the gauge, e.g. "Avoid — contains: Gluten"
   let tail = ''
   if (done) {
     if (r.verdict === 'unsafe') tail = t('tail.contains', { list: hits.join(', ') })
