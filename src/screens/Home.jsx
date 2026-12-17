@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { CalendarBlank, Camera, CaretRight, MagnifyingGlass, Plus, User, X } from '@phosphor-icons/react'
+import { CalendarBlank, Camera, MagnifyingGlass, Plus, User, X } from '@phosphor-icons/react'
 import { VerdictPill, DishPhoto } from '../components/ui'
 import { SectionTitle } from '../components/kit'
 import { allergenLabel, classForFood, dishPhoto, dishSubtitle, entryName, kcalMid } from '../data/dishes'
@@ -176,12 +176,12 @@ export default function Home({ user, profile, history, onEditProfile, onOpenResu
       {/* Scan CTA */}
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-10 mx-auto h-[calc(var(--sab)+104px)] max-w-[412px] bg-gradient-to-t from-canvas via-canvas/90 to-transparent" />
       <div className="fixed inset-x-0 bottom-[calc(var(--sab)+16px)] z-20 mx-auto max-w-[412px] px-5">
-        <button onClick={onSnap} className="flex h-[60px] w-full items-center gap-4 rounded-full bg-obsidian p-[7px] pr-6 text-left active:scale-[0.98]">
-          <span className="grid size-[46px] place-items-center rounded-full bg-white text-obsidian">
-            <Camera size={21} weight="bold" />
-          </span>
-          <span className="flex-1 text-[13.5px] font-medium text-white">{t('snapFood')}</span>
-          <CaretRight size={17} className="text-white/50" />
+        <button
+          onClick={onSnap}
+          className="flex h-[60px] w-full items-center justify-center gap-2.5 rounded-full bg-obsidian px-6 text-white transition-transform active:scale-[0.97]"
+        >
+          <Camera size={22} weight="bold" />
+          <span className="text-[15px] font-semibold">{t('snapFood')}</span>
         </button>
       </div>
     </div>
