@@ -2,6 +2,7 @@
   "name": "nutriment",
   "private": true,
   "version": "0.1.0",
+  "license": "MIT",
   "description": "Telegram Mini App that checks Uzbek dishes for allergens from a photo, on the phone.",
   "type": "module",
   "scripts": {

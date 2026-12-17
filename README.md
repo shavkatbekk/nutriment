@@ -77,3 +77,7 @@ model's raw output, so they are re-shown in whichever language is selected.
 
 Telegram needs an HTTPS URL: `npm run build` and host `dist/` (any static host), or tunnel the dev server
 (`cloudflared tunnel --url http://localhost:5173`), then set it as the Mini App URL in @BotFather.
+
+## License
+
+Code: MIT, see `LICENSE`. The UzbekNet model and dish photos keep their own licenses.
