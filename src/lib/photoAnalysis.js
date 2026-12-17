@@ -29,6 +29,16 @@ const TXT = {
     maybe: "Возможные блюда",
     palov: "Виды плова трудно различать",
   },
+  // English texts only (added for the UZ/RU/EN switch); the rules below are unchanged.
+  en: {
+    unsure: "Dish not recognised",
+    photoNote:
+      "A photo cannot show hidden ingredients. The result is based on the dish's typical recipe and is not verified. With a serious allergy, check the ingredients with the cook or on the label.",
+    noData: "No allergen data for this dish yet",
+    typical: "The typical recipe has none of your profile allergens, but a photo cannot confirm it",
+    maybe: "Possible dishes",
+    palov: "Plov varieties are hard to tell apart",
+  },
 };
 
 export function analyzePhoto(pred, userAllergens = [], lang = "uz") {

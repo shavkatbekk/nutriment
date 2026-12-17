@@ -1,12 +1,14 @@
 import { ForkKnife } from '@phosphor-icons/react'
 import { verdictStyle } from '../lib/score'
+import { useI18n } from '../i18n'
 
 /** Black "Avoid" / orange "Check first" / grey "No data" (/ olive "No allergens" for name search) pill. */
 export function VerdictPill({ verdict, className = '' }) {
   const s = verdictStyle(verdict)
+  const { t } = useI18n()
   return (
     <span className={`whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-semibold ${s.pill} ${className}`}>
-      {s.label}
+      {t(`v.${verdict in { unsafe: 1, caution: 1, unknown: 1, safe: 1 } ? verdict : 'unknown'}.label`)}
     </span>
   )
 }

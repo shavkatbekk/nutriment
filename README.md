@@ -28,6 +28,17 @@ Everything runs **on the phone**; the photo is never uploaded.
 Only dish photos are supported (no barcode / label scanning). The camera opens through the phone's own camera app
 (`<input type="file" capture>`), which works over http, https and inside Telegram.
 
+The model downloads in resumable 8 MB pieces saved in IndexedDB (a dropped connection or closed app continues
+where it stopped). **Supported phones: Android and iPhone 11 or newer.** Older iPhones (8 / X on iOS 16) don't
+have enough memory for this model in a web page; the app tells the user so and suggests searching by name.
+
+## Languages
+
+Uzbek (Latin), Russian and English, switched with the UZ · RU · EN control in the header. The default is Russian
+for Russian-language Telegram users and Uzbek for everyone else; the choice is remembered on the phone.
+All texts are in `src/i18n.js` (also month/weekday names, ingredient names and serving sizes). Saved meals store the
+model's raw output, so they are re-shown in whichever language is selected.
+
 ## Data
 
 - Allergens per dish: `src/lib/uzbekFoods.js`, mapped from model classes in `src/lib/dishMap.js`.

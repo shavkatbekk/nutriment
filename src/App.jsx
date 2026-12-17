@@ -4,12 +4,13 @@ import Scan from './screens/Scan'
 import History from './screens/History'
 import ProfileModal from './components/ProfileModal'
 import PhotoNotice, { markPhotoNoticeSeen, photoNoticeSeen } from './components/PhotoNotice'
-import { DEFAULT_PROFILE, buildMockHistory, classForFood, entryName, migrateProfile } from './data/dishes'
+import { DEFAULT_PROFILE, buildMockHistory, classForFood, entryName, localize, migrateProfile } from './data/dishes'
+import { I18nProvider, initialLang, useI18n } from './i18n'
 import { predictDish, prepareModel, warmUp, getModelStatus, getModelError, isModelCached, onModelProgress } from './lib/dishApi'
 import { analyzePhoto } from './lib/photoAnalysis'
 import { analyzeFood } from './lib/analyzer'
 import { compressImage } from './lib/image'
-import { bindBackButton, getTelegramUser, haptic, initTelegram, notesLang, noticeLang, setHeaderColor } from './lib/telegram'
+import { bindBackButton, getTelegramUser, haptic, initTelegram, setHeaderColor } from './lib/telegram'
 
 function usePersistentState(key, init) {
   const [value, setValue] = useState(() => {
@@ -61,12 +62,22 @@ const scanWasKilled = () => {
 
 export default function App() {
   const user = useMemo(getTelegramUser, [])
-  const lang = notesLang(user.languageCode) // safety notes: Uzbek or Russian
+  return (
+    <I18nProvider initial={initialLang(user.languageCode)}>
+      <AppScreens user={user} />
+    </I18nProvider>
+  )
+}
+
+function AppScreens({ user }) {
+  const { lang } = useI18n() // uz | ru | en, from the header switch
   const [view, setView] = useState('home')
   const [storedProfile, setProfile] = usePersistentState('uzscan.profile.v1', DEFAULT_PROFILE)
   const profile = useMemo(() => migrateProfile(storedProfile), [storedProfile])
-  // v3: entries are photoAnalysis results (verdict/hits/kcal), not the old score-based mock data.
-  const [history, setHistory] = usePersistentState('uzscan.history.v3', () => buildMockHistory(DEFAULT_PROFILE))
+  // v4: photo entries keep the model's raw output (`pred`) so they can be shown in any language.
+  const [history, setHistory] = usePersistentState('uzscan.history.v4', () => buildMockHistory(DEFAULT_PROFILE))
+  // What the screens show: every entry re-derived in the current language and with the current profile.
+  const shownHistory = useMemo(() => history.map((e) => localize(e, profile, lang)), [history, profile, lang])
   // status: idle | loading | done | error;  stage while loading: download | prepare | analyse
   const [scan, setScan] = useState({ status: 'idle', stage: null, result: null, photo: null, logged: true, error: null })
   const [noticeOpen, setNoticeOpen] = useState(false)
@@ -86,8 +97,8 @@ export default function App() {
       result: null,
       photo: null,
       logged: true,
-      error: 'This phone ran out of memory while analysing the photo. Close other apps and try once more, or search by name.',
-      errorDetail: 'the page was reloaded by the phone during analysis',
+      errorKey: 'err.killed',
+      errorDetailKey: 'err.killedDetail',
     })
   }, [])
   useEffect(() => bindBackButton(view !== 'home', () => setView('home')), [view])
@@ -174,6 +185,7 @@ export default function App() {
         ...analyzePhoto(pred, profile.allergens, lang), // never "safe" for a photo
         className: pred.top3[0].name,
         confident: pred.confident,
+        pred, // kept so the result can be re-shown in another language
       }
       setScan((s) => ({ ...s, status: 'done', stage: null, result }))
       if (result.verdict === 'unsafe') haptic.warning()
@@ -183,15 +195,10 @@ export default function App() {
       console.error('[Nutriment] food photo failed:', err)
       if (!stillCurrent()) return
       const me = getModelStatus() === 'error' ? getModelError() : null
-      const error =
-        me?.stage === 'start'
-          ? 'The model downloaded but could not start on this phone. Close other apps and try again.'
-          : me
-            ? 'Model could not be downloaded. Check your connection and try again, or search by name.'
-            : 'Could not analyse this photo. Try another photo, or search by name.'
+      const errorKey = me?.stage === 'start' ? 'err.start' : me ? 'err.download' : 'err.analyse'
       // The technical reason, shown small under the message so testers can report it.
       const detail = me ? `${me.stage}: ${me.message}` : String(err?.message || err).slice(0, 200)
-      setScan((s) => ({ ...s, status: 'error', stage: null, progress: null, error, errorDetail: detail }))
+      setScan((s) => ({ ...s, status: 'error', stage: null, progress: null, errorKey, errorDetail: detail }))
       haptic.error()
     }
   }
@@ -201,7 +208,7 @@ export default function App() {
     setHistory((h) => [entry, ...h])
     setScan((s) => ({ ...s, logged: true }))
     haptic.success()
-    setToast(`${entryName(scan.result)} added to today`)
+    setToast({ key: 'toast.added', vars: { name: entryName(scan.result) } })
   }
 
   // A logged meal, or a dish picked from name search (dish list, typical recipe).
@@ -227,8 +234,7 @@ export default function App() {
           <Home
             user={user}
             profile={profile}
-            history={history}
-            lang={lang}
+            history={shownHistory}
             onEditProfile={openProfile}
             onOpenResult={openResult}
             onOpenFood={openFoodFromSearch}
@@ -238,8 +244,7 @@ export default function App() {
         )}
         {view === 'scan' && (
           <Scan
-            scan={scan}
-            profile={profile}
+            scan={{ ...scan, result: localize(scan.result, profile, lang) }}
             onBack={() => navigate('home')}
             onMenu={openProfile}
             onSnap={openCamera}
@@ -248,7 +253,7 @@ export default function App() {
         )}
         {view === 'history' && (
           <History
-            history={history}
+            history={shownHistory}
             profile={profile}
             onBack={() => navigate('home')}
             onEditProfile={openProfile}
@@ -261,7 +266,7 @@ export default function App() {
       <input ref={fileRef} type="file" accept="image/*" capture="environment" hidden onChange={handleFile} />
 
       {noticeOpen && (
-        <PhotoNotice lang={noticeLang(user.languageCode)} onCancel={() => setNoticeOpen(false)} onAccept={acceptNotice} />
+        <PhotoNotice lang={lang} onCancel={() => setNoticeOpen(false)} onAccept={acceptNotice} />
       )}
 
       {profileOpen && (
@@ -271,16 +276,21 @@ export default function App() {
           onSave={(p) => {
             setProfile(p)
             setProfileOpen(false)
-            setToast('Profile updated')
+            setToast({ key: 'toast.profile' })
           }}
         />
       )}
 
       {toast && (
         <div className="pointer-events-none fixed inset-x-0 top-[max(var(--sat),16px)] z-[60] flex justify-center">
-          <div className="pop-in rounded-full bg-obsidian px-4 py-2.5 text-[13px] font-medium text-white">{toast}</div>
+          <Toast toast={toast} />
         </div>
       )}
     </div>
   )
+}
+
+function Toast({ toast }) {
+  const { t } = useI18n()
+  return <div className="pop-in rounded-full bg-obsidian px-4 py-2.5 text-[13px] font-medium text-white">{t(toast.key, toast.vars)}</div>
 }

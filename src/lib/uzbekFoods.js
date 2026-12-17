@@ -11,6 +11,7 @@ export const UZBEK_FOODS = [
     caution: ["gluten"],
     notes_uz: "Ba'zi tayyor plovlar soy sousi yoki bulon qo'shilishi mumkin.",
     notes_ru: "В готовый плов иногда добавляют соевый соус или бульон.",
+    notes_en: "Some ready-made plov has soy sauce or stock added.",
   },
   {
     id: "somsa",
@@ -24,6 +25,7 @@ export const UZBEK_FOODS = [
     caution: [],
     notes_uz: "Xamir tarkibida gluten va ba'zan tuxum bo'ladi.",
     notes_ru: "Тесто содержит глютен, иногда яйцо.",
+    notes_en: "The dough contains gluten and sometimes egg.",
   },
   {
     id: "manti",
@@ -37,6 +39,7 @@ export const UZBEK_FOODS = [
     caution: [],
     notes_uz: "Xamir va ko'pincha sut qo'shiladi.",
     notes_ru: "Содержит глютен, часто молоко и яйцо.",
+    notes_en: "Contains gluten, often milk and egg.",
   },
   {
     id: "non",
@@ -50,6 +53,7 @@ export const UZBEK_FOODS = [
     caution: ["sesame"],
     notes_uz: "Ustiga kunjut sepilishi mumkin.",
     notes_ru: "Сверху может быть посыпка кунжута.",
+    notes_en: "May be topped with sesame seeds.",
   },
   {
     id: "lagman",
@@ -63,6 +67,7 @@ export const UZBEK_FOODS = [
     caution: ["soy"],
     notes_uz: "Lapsha glutenli; ba'zi retseptlarda soya sousi ishlatiladi.",
     notes_ru: "Лапша содержит глютен; иногда используется соевый соус.",
+    notes_en: "The noodles contain gluten; some recipes use soy sauce.",
   },
   {
     id: "shashlik",
@@ -76,6 +81,7 @@ export const UZBEK_FOODS = [
     caution: ["soy", "dairy"],
     notes_uz: "Marinadda tuxum, sut yoki soya bo'lishi mumkin.",
     notes_ru: "В маринаде могут быть яйцо, молоко или соя.",
+    notes_en: "The marinade may contain egg, milk or soy.",
   },
   {
     id: "halva",
@@ -89,6 +95,7 @@ export const UZBEK_FOODS = [
     caution: ["peanuts"],
     notes_uz: "Yong'oq va yer yong'og'i aralashmasi bo'lishi mumkin.",
     notes_ru: "Может содержать смесь орехов и арахиса.",
+    notes_en: "May contain a mix of nuts and peanuts.",
   },
   {
     id: "qurut",
@@ -102,6 +109,7 @@ export const UZBEK_FOODS = [
     caution: [],
     notes_uz: "To'liq sut mahsuloti.",
     notes_ru: "Полностью молочный продукт.",
+    notes_en: "A fully dairy product.",
   },
   {
     id: "katyk",
@@ -115,6 +123,7 @@ export const UZBEK_FOODS = [
     caution: [],
     notes_uz: "Sut allergiyasi bo'lsa iste'mol qilmang.",
     notes_ru: "Не употреблять при аллергии на молоко.",
+    notes_en: "Do not consume with a milk allergy.",
   },
   {
     id: "mastava",
@@ -128,6 +137,7 @@ export const UZBEK_FOODS = [
     caution: ["gluten"],
     notes_uz: "Ba'zi retseptlarda sut va un qo'shiladi.",
     notes_ru: "В некоторых рецептах добавляют молоко и муку.",
+    notes_en: "Some recipes add milk and flour.",
   },
   {
     id: "chuchvara",
@@ -141,6 +151,7 @@ export const UZBEK_FOODS = [
     caution: [],
     notes_uz: "Xamir va tuxum ishlatiladi.",
     notes_ru: "Содержит глютен и яйцо.",
+    notes_en: "Contains gluten and egg.",
   },
   {
     id: "achichuk",
@@ -154,6 +165,7 @@ export const UZBEK_FOODS = [
     caution: [],
     notes_uz: "Odatda allergen yo'q, lekin restoran sharoitida tekshiring.",
     notes_ru: "Обычно без аллергенов, но в ресторане уточняйте.",
+    notes_en: "Usually allergen-free, but check in restaurants.",
   },
   {
     id: "sut",
@@ -167,6 +179,7 @@ export const UZBEK_FOODS = [
     caution: [],
     notes_uz: "Sut allergiyasi uchun xavfli.",
     notes_ru: "Опасно при аллергии на молоко.",
+    notes_en: "Dangerous with a milk allergy.",
   },
   {
     id: "tuxum",
@@ -180,6 +193,7 @@ export const UZBEK_FOODS = [
     caution: [],
     notes_uz: "Tuxum allergiyasi uchun xavfli.",
     notes_ru: "Опасно при аллергии на яйцо.",
+    notes_en: "Dangerous with an egg allergy.",
   },
   {
     id: "sumalak",
@@ -193,6 +207,7 @@ export const UZBEK_FOODS = [
     caution: ["tree_nuts"],
     notes_uz: "Bug'doy gluten; ba'zan yong'oq qo'shiladi.",
     notes_ru: "Содержит глютен; иногда добавляют орехи.",
+    notes_en: "Contains gluten; nuts are sometimes added.",
   },
   {
     id: "norin",
@@ -206,6 +221,7 @@ export const UZBEK_FOODS = [
     caution: [],
     notes_uz: "Xamir glutenli.",
     notes_ru: "Тесто содержит глютен.",
+    notes_en: "The dough contains gluten.",
   },
   {
     id: "dimlama",
@@ -219,6 +235,7 @@ export const UZBEK_FOODS = [
     caution: ["dairy", "gluten"],
     notes_uz: "Asosan xavfsiz; retseptga qarab farq qiladi.",
     notes_ru: "Обычно безопасно; зависит от рецепта.",
+    notes_en: "Usually fine; depends on the recipe.",
   },
   {
     id: "chakki",
@@ -232,6 +249,7 @@ export const UZBEK_FOODS = [
     caution: ["tree_nuts"],
     notes_uz: "Xamir va tuxum bor.",
     notes_ru: "Содержит глютен и яйцо.",
+    notes_en: "Contains gluten and egg.",
   },
   {
     id: "navat",
@@ -245,6 +263,7 @@ export const UZBEK_FOODS = [
     caution: [],
     notes_uz: "Ba'zi navat turlarida sut ishlatiladi.",
     notes_ru: "В некоторых видах используется молоко.",
+    notes_en: "Some kinds are made with milk.",
   },
   {
     id: "qozon-kabob",
@@ -258,6 +277,7 @@ export const UZBEK_FOODS = [
     caution: [],
     notes_uz: "Sariyog' ishlatiladi.",
     notes_ru: "Используется сливочное масло.",
+    notes_en: "Made with butter.",
   },
 ];
 

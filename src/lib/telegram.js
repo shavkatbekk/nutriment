@@ -40,7 +40,7 @@ export function getTelegramUser() {
   const u = tg?.initDataUnsafe?.user
   return {
     id: u?.id ?? null,
-    firstName: u?.first_name ?? 'Mehmon',
+    firstName: u?.first_name ?? null, // no name outside Telegram: the greeting is just "Salom"
     photoUrl: u?.photo_url ?? null,
     isPremium: Boolean(u?.is_premium),
     // Telegram's language, else the browser's (e.g. "uz", "ru", "en-US").
@@ -48,10 +48,6 @@ export function getTelegramUser() {
   }
 }
 
-/** Language for the safety notes from photoAnalysis.js, which has Uzbek and Russian texts. */
-export const notesLang = (code = '') => (code.startsWith('ru') ? 'ru' : 'uz')
-/** Language for the one-time Food Photo notice (Uzbek, Russian or English). */
-export const noticeLang = (code = '') => (code.startsWith('ru') ? 'ru' : code.startsWith('uz') ? 'uz' : 'en')
 
 /** Raw signed init data — send it to the backend so it can verify the user. */
 export const telegramInitData = tg?.initData ?? ''

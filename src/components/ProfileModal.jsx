@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { Check, Minus, Plus, X } from '@phosphor-icons/react'
 import { ALLERGENS } from '../data/dishes'
 import { haptic } from '../lib/telegram'
+import { useI18n } from '../i18n'
 
 export default function ProfileModal({ profile, onClose, onSave }) {
+  const { lang, t } = useI18n()
   const [draft, setDraft] = useState(profile)
 
   const toggle = (key, id) => {
@@ -27,37 +29,37 @@ export default function ProfileModal({ profile, onClose, onSave }) {
         <div className="mx-auto mb-4 h-1.5 w-11 rounded-full bg-[#DCD1C0]" />
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-[23px] font-semibold tracking-[-0.015em] text-ink">Your Profile</h2>
-            <p className="mt-0.5 text-[13px] text-muted">Every scan is scored against these.</p>
+            <h2 className="text-[23px] font-semibold tracking-[-0.015em] text-ink">{t('yourProfile')}</h2>
+            <p className="mt-0.5 text-[13px] text-muted">{t('profileSub')}</p>
           </div>
           <button
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t('close')}
             className="grid size-[52px] shrink-0 place-items-center rounded-[17px] bg-cream text-ink active:scale-95"
           >
             <X size={20} weight="bold" />
           </button>
         </div>
 
-        <Group title="Allergens to avoid">
+        <Group title={t('allergensToAvoid')}>
           {ALLERGENS.map((a) => (
             <Chip key={a.id} on={draft.allergens.includes(a.id)} onClick={() => toggle('allergens', a.id)}>
-              {a.en}
+              {a[lang]}
             </Chip>
           ))}
         </Group>
 
         <div className="mt-6 flex items-center justify-between rounded-[24px] bg-card p-4">
           <div>
-            <p className="text-[16px] font-semibold text-ink">Daily calorie target</p>
-            <p className="mt-0.5 text-[12px] text-muted">Used for your calorie budget</p>
+            <p className="text-[16px] font-semibold text-ink">{t('dailyTarget')}</p>
+            <p className="mt-0.5 text-[12px] text-muted">{t('dailyTargetSub')}</p>
           </div>
           <div className="flex items-center gap-2">
-            <button onClick={() => stepCalories(-100)} aria-label="Decrease" className="grid size-10 place-items-center rounded-[13px] bg-cream text-ink active:scale-95">
+            <button onClick={() => stepCalories(-100)} aria-label={t('decrease')} className="grid size-10 place-items-center rounded-[13px] bg-cream text-ink active:scale-95">
               <Minus size={16} weight="bold" />
             </button>
             <span className="w-14 text-center text-[18px] font-semibold text-ink">{draft.dailyCalories}</span>
-            <button onClick={() => stepCalories(100)} aria-label="Increase" className="grid size-10 place-items-center rounded-[13px] bg-cream text-ink active:scale-95">
+            <button onClick={() => stepCalories(100)} aria-label={t('increase')} className="grid size-10 place-items-center rounded-[13px] bg-cream text-ink active:scale-95">
               <Plus size={16} weight="bold" />
             </button>
           </div>
@@ -70,7 +72,7 @@ export default function ProfileModal({ profile, onClose, onSave }) {
           }}
           className="mt-6 h-[60px] w-full rounded-full bg-obsidian text-[15px] font-medium text-white active:scale-[0.98]"
         >
-          Save profile
+          {t('saveProfile')}
         </button>
       </div>
     </div>

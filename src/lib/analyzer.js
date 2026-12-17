@@ -138,7 +138,7 @@ export function analyzeFood(food, userAllergens = [], lang = "uz") {
   else if (cautions.length) verdict = VERDICT.CAUTION;
 
   const title = lang === "ru" ? food.ru : food.uz;
-  const notes = lang === "ru" ? food.notes_ru : food.notes_uz;
+  const notes = lang === "ru" ? food.notes_ru : lang === "en" ? food.notes_en || food.notes_uz : food.notes_uz;
   const desc = lang === "ru" ? food.description_ru : food.description_uz;
 
   return {

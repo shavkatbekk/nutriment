@@ -17,7 +17,5 @@ export const weekOf = (d) => {
   return Array.from({ length: 7 }, (_, i) => addDays(s, i))
 }
 
-export const fmtMonthYear = (d) => d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
-export const fmtShortMonth = (d) => d.toLocaleDateString('en-US', { month: 'short' })
-export const fmtWeekday = (d) => d.toLocaleDateString('en-US', { weekday: 'short' })
+// Month and weekday names (uz / ru / en) live in src/i18n.js.
 export const fmtTime = (d) => d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })

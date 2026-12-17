@@ -1,8 +1,9 @@
 @import 'tailwindcss';
 
 /* Palette sampled from the reference mockups */
+/* Poppins has no Cyrillic: Russian letters fall back to Montserrat, which looks almost the same. */
 @theme {
-  --font-sans: 'Poppins', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'Poppins', 'Montserrat', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   /* sampled from the reference: beige page, cream cards, white top panel */
   --color-canvas: #f3eadf;
